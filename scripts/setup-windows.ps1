@@ -1,9 +1,9 @@
-# Install Python 3.12 (if needed) and pandas for TE on Windows.
-# Default project folder: C:\APP DEV 1
+# Install Python, Node, Django, and React deps for TE on Windows.
 $ErrorActionPreference = 'Stop'
-$projectRoot = 'C:\APP DEV 1'
-
-New-Item -ItemType Directory -Force -Path $projectRoot | Out-Null
+$repoRoot = Split-Path -Parent $PSScriptRoot
+if (-not (Test-Path -LiteralPath (Join-Path $repoRoot 'requirements.txt'))) {
+    throw "Run this script from the TE repo (scripts\\setup-windows.ps1). Repo root not found: $repoRoot"
+}
 
 function Refresh-Path {
     $env:Path = [System.Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' +
@@ -12,17 +12,24 @@ function Refresh-Path {
 
 function Test-Python {
     try {
-        & py -3.12 -c "import sys; print(sys.version.split()[0])" 2>$null
+        & py -3.12 -c "import sys; print(sys.version.split()[0])" | Out-Null
         return $true
     } catch {
         return $false
     }
 }
 
-if (-not (Test-Python)) {
-    if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
-        throw "Python is not installed and winget was not found. Download Python from https://www.python.org/downloads/ , check 'Add python.exe to PATH', then re-run this script."
+function Test-Node {
+    return [bool](Get-Command node -ErrorAction SilentlyContinue)
+}
+
+if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
+    if (-not (Test-Python) -or -not (Test-Node)) {
+        throw "winget not found. Install Python 3.12 from https://www.python.org/downloads/ (tick Add python.exe to PATH) and Node LTS from https://nodejs.org/ then re-run this script."
     }
+}
+
+if (-not (Test-Python)) {
     Write-Host 'Installing Python 3.12 with winget...'
     winget install --id Python.Python.3.12 --exact --accept-package-agreements --accept-source-agreements
     Refresh-Path
@@ -31,19 +38,27 @@ if (-not (Test-Python)) {
     }
 }
 
-$venvPython = Join-Path $projectRoot '.venv\Scripts\python.exe'
+if (-not (Test-Node)) {
+    Write-Host 'Installing Node.js LTS with winget...'
+    winget install --id OpenJS.NodeJS.LTS --accept-package-agreements --accept-source-agreements
+    Refresh-Path
+    if (-not (Test-Node)) {
+        throw 'Node.js is still not available. Close this window, open a new PowerShell, and re-run this script.'
+    }
+}
+
+$venvPython = Join-Path $repoRoot '.venv\Scripts\python.exe'
 if (-not (Test-Path -LiteralPath $venvPython)) {
-    Write-Host "Creating virtual environment in $projectRoot\.venv"
-    py -3.12 -m venv (Join-Path $projectRoot '.venv')
+    Write-Host "Creating virtual environment in $repoRoot\.venv"
+    py -3.12 -m venv (Join-Path $repoRoot '.venv')
 }
 
 & $venvPython -m pip install --upgrade pip
-$req = Join-Path $PSScriptRoot '..\requirements.txt'
-if (Test-Path -LiteralPath $req) {
-    & $venvPython -m pip install -r $req
-} else {
-    & $venvPython -m pip install pandas==3.0.5
-}
+& $venvPython -m pip install -r (Join-Path $repoRoot 'requirements.txt')
+& $venvPython (Join-Path $repoRoot 'backend\manage.py') migrate --noinput
 
-& $venvPython -c "import pandas as pd; print('OK python', __import__('sys').version.split()[0], 'pandas', pd.__version__)"
-Write-Host "Done. Project folder: $projectRoot"
+Set-Location (Join-Path $repoRoot 'frontend')
+npm install
+
+Write-Host 'Done. Start backend: .\.venv\Scripts\python.exe backend\manage.py runserver 127.0.0.1:8000'
+Write-Host 'Start frontend: cd frontend; npm run dev'
