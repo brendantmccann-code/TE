@@ -2,7 +2,7 @@
 
 Django API + React (Vite) app.
 
-## Run on a new Windows PC (`C:\APP DEV 1`)
+## Run on a new Windows PC (`F:\APP DEV 3`)
 
 ### 1. Install Python and Node
 
@@ -15,23 +15,24 @@ winget install --id OpenJS.NodeJS.LTS --accept-package-agreements --accept-sourc
 
 Close PowerShell and open a **new** PowerShell window.
 
-### 2. Put this project in `C:\APP DEV 1`
+### 2. Put this project in `F:\APP DEV 3`
 
 If Git is installed:
 
 ```powershell
-New-Item -ItemType Directory -Force -Path "C:\APP DEV 1" | Out-Null
-Set-Location "C:\APP DEV 1"
+New-Item -ItemType Directory -Force -Path "F:\APP DEV 3" | Out-Null
+Set-Location "F:\APP DEV 3"
 git clone https://github.com/brendantmccann-code/TE.git TE
 Set-Location TE
+git checkout cursor/add-python-pandas-6603
 ```
 
-If Git is not installed, download the ZIP from GitHub, unzip it, and move the folder to `C:\APP DEV 1\TE`.
+If Git is not installed, download the ZIP from https://github.com/brendantmccann-code/TE/archive/refs/heads/cursor/add-python-pandas-6603.zip , unzip it, and move the folder to `F:\APP DEV 3\TE`.
 
 ### 3. Install dependencies
 
 ```powershell
-Set-Location "C:\APP DEV 1\TE"
+Set-Location "F:\APP DEV 3\TE"
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
@@ -45,7 +46,7 @@ Set-Location ..
 Backend:
 
 ```powershell
-Set-Location "C:\APP DEV 1\TE"
+Set-Location "F:\APP DEV 3\TE"
 .\.venv\Scripts\python.exe backend\manage.py migrate
 .\.venv\Scripts\python.exe backend\manage.py runserver 127.0.0.1:8000
 ```
@@ -53,7 +54,7 @@ Set-Location "C:\APP DEV 1\TE"
 Frontend:
 
 ```powershell
-Set-Location "C:\APP DEV 1\TE\frontend"
+Set-Location "F:\APP DEV 3\TE\frontend"
 npm run dev
 ```
 
